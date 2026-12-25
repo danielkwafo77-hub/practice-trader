@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>My Practice Trader</title>
+    <style>
+      body { font-family: Arial, sans-serif; background-color: #eef3f8; text-align: center; }
+      h1 { color: #12355b; }
+      p { font-size: 24px; }
+      button { font-size: 20px; padding: 10px 30px; }
+      canvas { background: white; max-width: 100%; }
+    </style>
+  </head>
+  <body>
+    <h1>My Practice Trader</h1>
+    <p>Share price: $<span id="price">100</span></p>
+    <p>Pretend money: $<span id="money">10000</span></p>
+    <p>Shares you own: <span id="shares">0</span></p>
+    <p>Profit or loss: $<span id="profit">0</span></p>
+    <button onclick="buy()">Buy 1 share</button>
+    <button onclick="sell()">Sell 1 share</button>
+    <br><br>
+    <canvas id="chart" width="600" height="250"></canvas>
+
+    <script>
+      let money = 10000;
+      let shares = 0;
+      let price = 100;
+      let prices = [price];
+
+      function show() {
+        document.getElementById("price").textContent = price;
+        document.getElementById("money").textContent = money;
+        document.getElementById("shares").textContent = shares;
+        document.getElementById("profit").textContent = money + shares * price - 10000;
+      }
+
+      function buy() {
+        if (money >= price) {
+          money = money - price;
+          shares = shares + 1;
+          show();
+        }
+      }
+
+      function sell() {
+        if (shares > 0) {
+          money = money + price;
+          shares = shares - 1;
+          show();
+        }
+      }
+
+      function drawChart() {
+        const pen = document.getElementById("chart").getContext("2d");
+        pen.clearRect(0, 0, 600, 250);
+        const highest = Math.max(...prices) + 5;
+        const lowest = Math.min(...prices) - 5;
+        pen.beginPath();
+        for (let i = 0; i < prices.length; i++) {
+          const x = i * 20;
+          const y = 250 - ((prices[i] - lowest) / (highest - lowest)) * 250;
+          pen.lineTo(x, y);
+        }
+        pen.strokeStyle = "#12355b";
+        pen.lineWidth = 3;
+        pen.stroke();
+      }
+
+      function changePrice() {
+        let change = Math.floor(Math.random() * 11) - 5;
+        price = Math.max(1, price + change);
+        prices.push(price);
+        if (prices.length > 31) prices.shift();
+        show();
+        drawChart();
+      }
+
+      setInterval(changePrice, 2000);
+    </script>
+  </body>
+</html>
